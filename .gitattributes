@@ -1,0 +1,3 @@
+# LF everywhere (bash scripts and hooks must not get CRLF on Windows checkouts).
+* text=auto eol=lf
+*.whl binary

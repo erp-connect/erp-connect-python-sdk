@@ -1,0 +1,36 @@
+# Changelog
+
+Versions follow [semantic versioning](https://semver.org): a patch fixes, a minor adds without
+breaking, a major may need a change on your side — and says which.
+
+## 0.1.2 — 2026-12-16
+
+The first public release. Nothing to change on your side.
+
+- Install it straight from GitHub, or download the wheel from the repository's Releases page.
+- The licence is in `LICENSE`: free to use and change to work with your Connect account.
+
+## 0.1.1 — 2026-12-16
+
+A fix. Nothing to change on your side.
+
+- The examples say how to run them when an argument is missing, instead of stopping with an
+  error.
+
+## 0.1.0 — 2026-12-16
+
+- First version: `Connect` and `AsyncConnect`, with the same methods.
+- Sending on a service: `send` (now, scheduled or repeating; by template id or, on email, by your
+  own reference with values by name), `preview`, `options` (what your account can use),
+  `templates`, `senders`, `sends` / `iter_sends`; `get_send`.
+- One-time codes: `send_otp`, `verify_otp`. Opt-outs: `suppressions`, `add_suppressions`,
+  `remove_suppression`. Automation flows: `start_flow`.
+- Email: `email_setup`, `email_templates`, `upsert_email_template`, `submit_email_template`,
+  `upload_email_file`; `Attachment`, `cc`/`bcc`, `reply_to`/`from_name`.
+- `request()` for every other call in the reference.
+- Safe retries: an `Idempotency-Key` on every send, one-time code and template call; a call that
+  cannot be repeated safely is never repeated.
+- Typed errors with Connect's `code`, `message`, `details` and `request_id`.
+- Webhooks: `verify_webhook`, `is_from_connect`, `challenge_answer`.
+- Connected apps: `oauth.start_authorization` (PKCE) and `oauth.OAuthApp`.
+- Examples: an SMS, a one-time code, an email, a webhook receiver, asyncio.

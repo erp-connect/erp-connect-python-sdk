@@ -1,0 +1,25 @@
+IngeniousPro Connect Python SDK — Licence
+
+Copyright (c) 2026 IngeniousPro. All rights reserved.
+
+1. Permission. You may use, copy and modify this software (the "SDK"), and include it in your
+   own software, solely to access and use the IngeniousPro Connect service under an active
+   Connect account of your own or of the customer you build for.
+
+2. Restrictions. You may not use the SDK, or any part of it, with any other service; sell,
+   license or distribute it on its own or as part of a software development kit, library or
+   product whose purpose is to compete with or replace the Connect service; or remove this
+   notice from any copy.
+
+3. Ownership. The SDK remains the property of IngeniousPro. No right is granted other than as
+   stated in section 1, and no trademark right is granted.
+
+4. No warranty. The SDK is provided "as is", without warranty of any kind, express or implied,
+   including fitness for a particular purpose and non-infringement. Your use of the Connect
+   service is governed by your agreement with IngeniousPro.
+
+5. Limitation of liability. In no event shall IngeniousPro be liable for any claim, damages or
+   other liability arising from or in connection with the SDK or its use.
+
+6. Termination. These permissions end automatically if you break these terms, or when you no
+   longer have access to the Connect service.

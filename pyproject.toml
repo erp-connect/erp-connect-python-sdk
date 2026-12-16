@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling==1.32.4"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ingeniouspro-connect"
+version = "0.1.2"
+description = "Python client for the Connect API: send messages, check one-time codes, keep templates and verify webhooks."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "IngeniousPro" }]
+license = "LicenseRef-Proprietary"
+license-files = ["LICENSE"]
+classifiers = [
+    "Private :: Do Not Upload",
+    "Programming Language :: Python :: 3",
+    "Typing :: Typed",
+]
+# Ranges, not pins: a library that pinned exactly would fight every client's lock file.
+dependencies = [
+    "httpx>=0.27,<1",
+    "pydantic>=2.6,<3",
+]
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.0",
+    "pip-audit==2.10.1",
+    "pytest==9.1.1",
+    "pytest-asyncio==1.4.0",
+    "ruff==0.17.2",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ingeniouspro_connect"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "RUF", "SIM", "PL", "C4", "PT"]
+ignore = ["PLR0913", "PLR2004", "PLR0911", "PLR0912"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "PLR0915"]
+"examples/**" = ["S105", "S106", "T201"]
+
+[tool.mypy]
+strict = true
+packages = ["ingeniouspro_connect"]
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+filterwarnings = ["error"]
+markers = ["integration: needs a running Connect API (CONNECT_TEST_URL and CONNECT_TEST_KEY)"]

@@ -1,0 +1,72 @@
+# A release: pushing a tag vX.Y.Z builds the wheel and the source archive from that tag on a
+# clean runner, checks them, installs the wheel into a clean environment, and attaches both to
+# the GitHub Release with their SHA-256 sums.
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        with:
+          python-version: "3.14"
+
+      - name: The tag, the version and the changelog agree
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          grep -qx "__version__ = \"$v\"" src/ingeniouspro_connect/_version.py
+          grep -qx "version = \"$v\"" pyproject.toml
+          # Released with its date, not "unreleased".
+          grep -qE "^## $v — [0-9]{4}-[0-9]{2}-[0-9]{2}$" CHANGELOG.md
+          # Released from prod: the tag's commit is on it.
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/prod
+
+      # Everything verify.sh checks, the tests included.
+      - name: verify.sh
+        run: bash scripts/verify.sh
+
+      - name: Build from the tag
+        run: |
+          # The tag commit's time in every archive entry: the same tag builds the same bytes.
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          uv build --out-dir release
+
+      - name: Check the archives
+        run: uvx twine check --strict release/*
+
+      - name: Install the wheel into a clean environment
+        run: |
+          python3 -m venv /tmp/clean
+          /tmp/clean/bin/pip install --quiet release/*.whl
+          cd /tmp
+          /tmp/clean/bin/python -c "
+          import ingeniouspro_connect as c
+          assert c.__version__ == '${GITHUB_REF_NAME#v}', c.__version__
+          from ingeniouspro_connect import Connect, AsyncConnect, verify_webhook, form, contact
+          from ingeniouspro_connect.oauth import OAuthApp, start_authorization
+          print('installed', c.__version__)
+          "
+
+      - name: SHA-256 sums
+        run: cd release && sha256sum * > SHA256SUMS && cat SHA256SUMS
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v head="## $v " 'index($0, head) == 1 {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" release/* \
+            --title "ingeniouspro-connect $v" --notes-file notes.md --verify-tag
