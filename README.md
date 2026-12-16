@@ -19,12 +19,12 @@ Python 3.10 or later. Install a released version straight from GitHub — pin th
 tested:
 
 ```bash
-pip install "git+https://github.com/erp-connect/erp-connect-python-sdk@v0.1.2"
+pip install "git+https://github.com/erp-connect/erp-connect-python-sdk@v0.1.3"
 ```
 
 ```
 # requirements.txt
-ingeniouspro-connect @ git+https://github.com/erp-connect/erp-connect-python-sdk@v0.1.2
+ingeniouspro-connect @ git+https://github.com/erp-connect/erp-connect-python-sdk@v0.1.3
 ```
 
 Or download the wheel and its `SHA256SUMS` from the repository's **Releases** page (also in the
@@ -32,7 +32,7 @@ Connect API pack from your account manager), check it, and install the file:
 
 ```bash
 sha256sum -c SHA256SUMS --ignore-missing
-pip install ingeniouspro_connect-0.1.2-py3-none-any.whl
+pip install ingeniouspro_connect-0.1.3-py3-none-any.whl
 ```
 
 ## Start
@@ -91,17 +91,37 @@ for send in sms.iter_sends():
 
 ## One-time codes
 
-Connect sends the code and checks it; it never comes back to you.
+Connect sends the code by SMS through your SMS service and checks it; it never comes back to you.
+One-time codes are switched on for your account by your account manager; then choose, in your
+portal under **Messages → One-time codes**, the SMS service, the registered OTP template and the
+sender ID the codes go with, and the code's length, validity and attempts. The key needs
+**Send and check one-time codes** (`otp`).
 
 ```python
-sent = connect.send_otp("98XXXXXXXX", purpose="login", end_user_ip=customer_ip)
-# … when the customer types it in:
+from ingeniouspro_connect import APIError, Connect, RateLimitError
+
+connect = Connect()  # CONNECT_API_KEY
+
+# 1. When your customer asks for a code — keep verification_id with their session:
+try:
+    sent = connect.send_otp("98XXXXXXXX", purpose="login", end_user_ip=customer_ip)
+except RateLimitError as error:
+    # OTP_COOLDOWN (a code was just sent), OTP_NUMBER_LIMIT, OTP_IP_LIMIT, OTP_DAILY_CAP
+    show(f"{error.message} Try again in {error.retry_after} seconds.")
+except APIError as error:
+    show(error.message)  # e.g. OTP_PAUSED, or not a mobile number
+
+# 2. When they type it in:
 check = connect.verify_otp(sent.verification_id, typed_code)
 if check:
     ...  # verified
 else:
-    print(check.reason, check.attempts_left)
+    show(f"Wrong code ({check.reason}); {check.attempts_left} tries left.")
 ```
+
+Pass the customer's IP as `end_user_ip`, and put a CAPTCHA or a limit of your own on the button
+that asks for a code: codes nobody uses pause your codes automatically. A limit is never retried
+by the SDK — `retry_after` says when the customer may ask again.
 
 ## Email
 
