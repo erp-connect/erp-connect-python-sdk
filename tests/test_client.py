@@ -332,3 +332,32 @@ async def test_the_async_client_does_the_same() -> None:
     assert result.send.public_id == "s-1"
     assert len(sends) == 1
     assert rec.requests[0].headers["idempotency-key"] == rec.requests[1].headers["idempotency-key"]
+
+
+def test_a_code_limit_is_reported_with_its_wait_and_never_retried() -> None:
+    """A one-time code sent to the number a moment ago is a rule, not a hiccup:
+    repeating the call would only hit it again, or send a code nobody asked for."""
+    rec = Recorder(
+        refused(
+            429,
+            "OTP_COOLDOWN",
+            "A code was just sent to this number. Wait before sending another.",
+            [{"field": "retry_after", "code": "SECONDS", "message": "27"}],
+        )
+    )
+    with pytest.raises(RateLimitError) as caught:
+        make(rec, max_retries=2).send_otp("98XXXXXXXX")
+    assert len(rec.requests) == 1
+    assert caught.value.code == "OTP_COOLDOWN"
+    assert caught.value.retry_after == 27.0
+
+
+def test_a_plain_throttle_is_waited_out_as_it_says() -> None:
+    rec = Recorder(
+        refused(
+            429, "RATE_LIMITED", "Too many requests.", [{"field": "retry_after", "message": "2"}]
+        ),
+        ok({"verified": True, "attempts_left": 4}),
+    )
+    assert make(rec).verify_otp("v-1", "123456").verified
+    assert len(rec.requests) == 2

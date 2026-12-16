@@ -3,6 +3,15 @@
 Versions follow [semantic versioning](https://semver.org): a patch fixes, a minor adds without
 breaking, a major may need a change on your side — and says which.
 
+## 0.1.3 — 2026-12-16
+
+A fix. Nothing to change on your side.
+
+- A one-time code refused for a limit (`OTP_COOLDOWN`, `OTP_NUMBER_LIMIT`, `OTP_IP_LIMIT`,
+  `OTP_DAILY_CAP`) now says how long to wait in `RateLimitError.retry_after`, and is never retried
+  by itself; only a plain `RATE_LIMITED` throttle is.
+- The README shows sending and checking SMS one-time codes from start to end.
+
 ## 0.1.2 — 2026-12-16
 
 The first public release. Nothing to change on your side.
