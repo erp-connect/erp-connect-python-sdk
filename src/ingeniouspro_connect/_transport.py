@@ -3,7 +3,9 @@
 Retry rules (``max_retries`` extra attempts, exponential backoff with jitter):
 
 * A connection that could not be made is always safe to retry: nothing reached Connect.
-* ``429`` is retried after ``Retry-After`` (capped at 30 s): Connect did not act on it.
+* ``429`` that is only a throttle (``RATE_LIMITED``) is retried after the wait it names
+  (capped at 30 s): Connect did not act on it. Any other ``429`` is a limit with a reason —
+  a one-time code sent to the number a moment ago, a daily cap — and is never retried.
 * ``502/503/504``, read timeouts and broken connections are retried only for calls that are
   safe to repeat: reads, and the calls that carry an ``Idempotency-Key`` Connect honours
   (sending, one-time codes, email templates) — a repeat with the same key gets the first
@@ -22,7 +24,12 @@ from typing import Any
 
 import httpx
 
-from ingeniouspro_connect.errors import APIConnectionError, error_from_response, retry_after_seconds
+from ingeniouspro_connect.errors import (
+    APIConnectionError,
+    error_from_response,
+    is_throttled,
+    retry_after_seconds,
+)
 
 log = logging.getLogger("ingeniouspro_connect")
 
@@ -82,6 +89,8 @@ class _Policy:
         if self.attempt >= self.max_retries:
             return None
         if response.status_code == 429:
+            if not is_throttled(response):
+                return None  # a limit with a reason: the caller decides, never a quiet retry
             wait = retry_after_seconds(response)
             return min(MAX_RETRY_AFTER, wait if wait is not None else _backoff(self.attempt))
         if response.status_code in RETRY_STATUS and self.call.safe_to_repeat:

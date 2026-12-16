@@ -91,14 +91,48 @@ _BY_STATUS: dict[int, type[APIError]] = {
 }
 
 
-def retry_after_seconds(response: httpx.Response) -> float | None:
-    value = response.headers.get("retry-after")
-    if value is None:
-        return None
+#: The 429 that only says "too many calls, a moment": safe to try again by itself.
+#: Every other 429 is a limit with a reason — a one-time code sent to the number a
+#: moment ago, a cap for the hour or the day — for your system to act on, not to
+#: repeat (``OTP_COOLDOWN``, ``OTP_NUMBER_LIMIT``, ``OTP_IP_LIMIT``, ``OTP_DAILY_CAP``).
+THROTTLED = "RATE_LIMITED"
+
+
+def _envelope_error(response: httpx.Response) -> dict[str, Any]:
     try:
-        return max(0.0, float(value))
+        body = response.json()
     except ValueError:
-        return None
+        return {}
+    error = body.get("error") if isinstance(body, dict) else None
+    return error if isinstance(error, dict) else {}
+
+
+def retry_after_seconds(response: httpx.Response) -> float | None:
+    """How long to wait: a ``Retry-After`` header, or — Connect's way — a
+    ``retry_after`` entry in the refusal's ``details``, in seconds."""
+    candidates: list[Any] = [response.headers.get("retry-after")]
+    details = _envelope_error(response).get("details")
+    if isinstance(details, list):
+        candidates += [
+            d.get("message")
+            for d in details
+            if isinstance(d, dict) and d.get("field") == "retry_after"
+        ]
+    for value in candidates:
+        if value is None:
+            continue
+        try:
+            return max(0.0, float(value))
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
+def is_throttled(response: httpx.Response) -> bool:
+    """A 429 that is only a moment's throttle — a proxy's (no envelope) or Connect's
+    ``RATE_LIMITED`` — and not a limit with a reason."""
+    code = _envelope_error(response).get("code")
+    return code in (None, THROTTLED)
 
 
 def _mapping(value: Any) -> dict[str, Any]:
