@@ -55,6 +55,11 @@ class Recipient(Model):
     role: str | None = None
     text: str = ""
     parts: int = 0
+    #: ``queued`` (not handed over yet), ``submitted`` (taken, no report yet),
+    #: ``delivered``, ``undelivered`` (taken, and reported not to have arrived),
+    #: ``unconfirmed`` (handed over and never confirmed — it may or may not have
+    #: gone; do not send it again blindly), ``failed`` (never handed over) or
+    #: ``expired``.
     status: str
     error: str | None = None
     status_at: datetime | None = None
@@ -71,6 +76,11 @@ class Send(Model):
     recipient_count: int = 0
     submitted_count: int = 0
     delivered_count: int = 0
+    #: Taken, and reported not to have arrived.
+    undelivered_count: int = 0
+    #: Handed over and never confirmed: they may or may not have gone.
+    unconfirmed_count: int = 0
+    #: Never handed over.
     failed_count: int = 0
     created_at: datetime | None = None
     #: One plain sentence about this send, when there is one — e.g. why it is queued.

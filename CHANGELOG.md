@@ -3,6 +3,18 @@
 Versions follow [semantic versioning](https://semver.org): a patch fixes, a minor adds without
 breaking, a major may need a change on your side — and says which.
 
+## 0.2.0 — 2026-12-18
+
+Adds to what a send says. Nothing to change on your side, unless you read `failed_count` or a
+`failed` message as "did not arrive".
+
+- `Send.undelivered_count` — messages taken and reported not to have arrived — and
+  `Send.unconfirmed_count` — messages handed over and never confirmed, which may or may not have
+  gone. `failed_count` now counts only messages never handed over; what did not arrive is the
+  three together.
+- A message's `status` may now be `undelivered` or `unconfirmed` beside `failed`, and the
+  `message.updated` webhook says the same. Never send an `unconfirmed` message again blindly.
+
 ## 0.1.4 — 2026-12-18
 
 Documentation only. Nothing to change on your side.

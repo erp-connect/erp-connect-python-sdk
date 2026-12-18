@@ -361,3 +361,29 @@ def test_a_plain_throttle_is_waited_out_as_it_says() -> None:
     )
     assert make(rec).verify_otp("v-1", "123456").verified
     assert len(rec.requests) == 2
+
+
+def test_a_send_says_what_did_not_arrive_and_why() -> None:
+    """Connect counts what was taken and not delivered, what was never confirmed
+    and what never went, apart (2026-12-18); an older answer without the first
+    two still reads."""
+    told = {
+        **SEND,
+        "recipient_count": 3,
+        "submitted_count": 1,
+        "undelivered_count": 1,
+        "unconfirmed_count": 1,
+        "failed_count": 1,
+        "recipients": [
+            {"mobile": "98XXXXXXX1", "status": "undelivered", "error": "Not delivered"},
+            {"mobile": "98XXXXXXX2", "status": "unconfirmed"},
+            {"mobile": "98XXXXXXX3", "status": "failed"},
+        ],
+    }
+    with make(Recorder(ok(told))) as connect:
+        send = connect.get_send("s-1")
+    assert (send.undelivered_count, send.unconfirmed_count, send.failed_count) == (1, 1, 1)
+    assert [r.status for r in send.recipients] == ["undelivered", "unconfirmed", "failed"]
+    with make(Recorder(ok(SEND))) as connect:
+        older = connect.get_send("s-1")
+    assert (older.undelivered_count, older.unconfirmed_count) == (0, 0)
