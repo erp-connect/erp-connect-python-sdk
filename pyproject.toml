@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ingeniouspro-connect"
-version = "0.1.4"
+version = "0.2.0"
 description = "Python client for the Connect API: send messages, check one-time codes, keep templates and verify webhooks."
 readme = "README.md"
 requires-python = ">=3.10"
