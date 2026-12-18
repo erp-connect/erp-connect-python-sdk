@@ -3,6 +3,13 @@
 Versions follow [semantic versioning](https://semver.org): a patch fixes, a minor adds without
 breaking, a major may need a change on your side — and says which.
 
+## 0.1.4 — 2026-12-18
+
+Documentation only. Nothing to change on your side.
+
+- The README says where to ask for help: your Connect portal's **Support** page, or your account
+  manager, quoting the `request_id` of any refused call.
+
 ## 0.1.3 — 2026-12-16
 
 A fix. Nothing to change on your side.
