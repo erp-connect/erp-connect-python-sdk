@@ -262,6 +262,12 @@ Runnable scripts in `examples/` — set `CONNECT_API_KEY` first:
 | `webhook_receiver.py` | Verify webhooks and answer a new endpoint's challenge (standard library only) |
 | `async_send.py` | Several sends at once with `asyncio` |
 
+## Support
+
+Questions and problems go through your Connect portal's **Support** page, or to your account
+manager — quote the `request_id` of any refused call. This repository does not take issues or
+pull requests.
+
 ## Licence
 
 Free to use, copy and change to work with your IngeniousPro Connect account — see `LICENSE`.
