@@ -222,6 +222,34 @@ except APIError as error:
 
 Quote `request_id` when you write to us.
 
+## Logging
+
+The SDK logs to Python's standard `ingeniouspro_connect` logger, and says nothing until you set
+logging up:
+
+```python
+import logging
+
+logging.basicConfig()
+logging.getLogger("ingeniouspro_connect").setLevel(logging.DEBUG)
+# DEBUG:ingeniouspro_connect:POST /otp/send: 201 in 184 ms (request 5f0c…)
+```
+
+| Level | What |
+|---|---|
+| `DEBUG` | Every call that worked: method, path, status, time and `request_id` |
+| `INFO` | A call Connect refused — the error raised says why |
+| `WARNING` | A call about to be retried, why, and after how long |
+| `ERROR` | Connect could not be reached, or the connection broke and the call was not repeated |
+
+To send them to a logger of your own, pass it: `Connect(logger=my_logger)` (`AsyncConnect` and
+`OAuthApp` too).
+
+Your key, phone numbers, email addresses, message text and one-time codes are never logged by the
+SDK; the ids and template references in a path are. `httpx`, which the SDK uses, has a logger of
+its own that writes full addresses at `INFO`, including what you search for:
+`logging.getLogger("httpx").setLevel(logging.WARNING)` quietens it.
+
 ## Everything else
 
 Every other call in the reference — contacts, leads, tickets, schedules, orders, your team,
