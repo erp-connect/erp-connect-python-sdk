@@ -3,7 +3,7 @@
 Versions follow [semantic versioning](https://semver.org): a patch fixes, a minor adds without
 breaking, a major may need a change on your side — and says which.
 
-## Unreleased
+## 0.3.0 — 2026-12-23
 
 Adds logging. Nothing to change on your side.
 
