@@ -3,6 +3,17 @@
 Versions follow [semantic versioning](https://semver.org): a patch fixes, a minor adds without
 breaking, a major may need a change on your side — and says which.
 
+## 0.3.0 — 2026-12-23
+
+Adds logging. Nothing to change on your side.
+
+- Calls are logged to the standard `ingeniouspro_connect` logger: each call with its status, time
+  and `request_id`, every retry with its reason, and connections that failed. Never your key, nor
+  the numbers, addresses, text or codes a call carries. See **Logging** in the README.
+- `Connect`, `AsyncConnect` and `OAuthApp` take a `logger` of your own.
+- Nothing is printed unless your application sets logging up; before, a failed connection could
+  print a warning by itself.
+
 ## 0.2.0 — 2026-12-18
 
 Adds to what a send says. Nothing to change on your side, unless you read `failed_count` or a

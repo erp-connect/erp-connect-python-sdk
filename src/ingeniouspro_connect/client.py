@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from ingeniouspro_connect import _calls
-from ingeniouspro_connect._transport import send, send_async
+from ingeniouspro_connect._transport import Logger, log, send, send_async
 from ingeniouspro_connect._version import __version__
 from ingeniouspro_connect.models import (
     Attachment,
@@ -63,10 +63,17 @@ def _headers(key: str) -> dict[str, str]:
 
 
 class _Base:
-    def __init__(self, api_key: str | None, base_url: str | None, max_retries: int) -> None:
+    def __init__(
+        self,
+        api_key: str | None,
+        base_url: str | None,
+        max_retries: int,
+        logger: Logger | None,
+    ) -> None:
         self._key = _key(api_key)
         self.base_url = _base_url(base_url or os.environ.get(ENV_BASE_URL) or DEFAULT_BASE_URL)
         self.max_retries = max_retries
+        self._log = log if logger is None else logger
 
     def __repr__(self) -> str:
         # Never the key: a repr ends up in logs.
@@ -93,6 +100,9 @@ class Connect(_Base):
 
     Call from your server, never from a browser or a customer's phone. Use it as a context
     manager, or call :meth:`close`, to release its connections.
+
+    Calls are logged to the standard ``ingeniouspro_connect`` logger, or to your own
+    ``logger``: never the key, nor what a call or its answer carried.
     """
 
     def __init__(
@@ -103,14 +113,15 @@ class Connect(_Base):
         timeout: float = 30.0,
         max_retries: int = 2,
         http_client: httpx.Client | None = None,
+        logger: Logger | None = None,
     ) -> None:
-        super().__init__(api_key, base_url, max_retries)
+        super().__init__(api_key, base_url, max_retries, logger)
         self._http = http_client or httpx.Client(timeout=timeout)
         self._http.base_url = httpx.URL(self.base_url)
         self._http.headers.update(_headers(self._key))
 
     def _run(self, planned: _calls.Planned[R]) -> R:
-        return planned.read(send(self._http, self.max_retries, planned.call))
+        return planned.read(send(self._http, self.max_retries, planned.call, self._log))
 
     def close(self) -> None:
         self._http.close()
@@ -454,14 +465,15 @@ class AsyncConnect(_Base):
         timeout: float = 30.0,
         max_retries: int = 2,
         http_client: httpx.AsyncClient | None = None,
+        logger: Logger | None = None,
     ) -> None:
-        super().__init__(api_key, base_url, max_retries)
+        super().__init__(api_key, base_url, max_retries, logger)
         self._http = http_client or httpx.AsyncClient(timeout=timeout)
         self._http.base_url = httpx.URL(self.base_url)
         self._http.headers.update(_headers(self._key))
 
     async def _run(self, planned: _calls.Planned[R]) -> R:
-        return planned.read(await send_async(self._http, self.max_retries, planned.call))
+        return planned.read(await send_async(self._http, self.max_retries, planned.call, self._log))
 
     async def aclose(self) -> None:
         await self._http.aclose()
