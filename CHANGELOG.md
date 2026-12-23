@@ -3,6 +3,12 @@
 Versions follow [semantic versioning](https://semver.org): a patch fixes, a minor adds without
 breaking, a major may need a change on your side — and says which.
 
+## 0.3.1 — 2026-12-23
+
+A fix. On Python 3.10, use this instead of 0.3.0; nothing else to change on your side.
+
+- 0.3.0 could not be imported on Python 3.10. It works there again.
+
 ## 0.3.0 — 2026-12-23
 
 Adds logging. Nothing to change on your side.
