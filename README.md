@@ -19,12 +19,12 @@ Python 3.10 or later. Install a released version straight from GitHub — pin th
 tested:
 
 ```bash
-pip install "git+https://github.com/erp-connect/erp-connect-python-sdk@v0.3.0"
+pip install "git+https://github.com/erp-connect/erp-connect-python-sdk@v0.3.1"
 ```
 
 ```
 # requirements.txt
-ingeniouspro-connect @ git+https://github.com/erp-connect/erp-connect-python-sdk@v0.3.0
+ingeniouspro-connect @ git+https://github.com/erp-connect/erp-connect-python-sdk@v0.3.1
 ```
 
 Or download the wheel and its `SHA256SUMS` from the repository's **Releases** page (also in the
@@ -32,7 +32,7 @@ Connect API pack from your account manager), check it, and install the file:
 
 ```bash
 sha256sum -c SHA256SUMS --ignore-missing
-pip install ingeniouspro_connect-0.3.0-py3-none-any.whl
+pip install ingeniouspro_connect-0.3.1-py3-none-any.whl
 ```
 
 ## Start

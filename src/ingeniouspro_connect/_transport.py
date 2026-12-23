@@ -23,7 +23,7 @@ import random
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, TypeAlias
 
 import httpx
 
@@ -34,7 +34,8 @@ from ingeniouspro_connect.errors import (
     retry_after_seconds,
 )
 
-Logger = logging.Logger | logging.LoggerAdapter[Any]
+# Quoted: Python 3.10 cannot subscript LoggerAdapter when it runs, only when it is type-checked.
+Logger: TypeAlias = "logging.Logger | logging.LoggerAdapter[Any]"
 
 log = logging.getLogger("ingeniouspro_connect")
 # A library stays silent until the application sets logging up: without this, Python prints
