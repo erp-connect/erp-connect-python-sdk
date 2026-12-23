@@ -19,12 +19,12 @@ Python 3.10 or later. Install a released version straight from GitHub — pin th
 tested:
 
 ```bash
-pip install "git+https://github.com/erp-connect/erp-connect-python-sdk@v0.1.4"
+pip install "git+https://github.com/erp-connect/erp-connect-python-sdk@v0.3.0"
 ```
 
 ```
 # requirements.txt
-ingeniouspro-connect @ git+https://github.com/erp-connect/erp-connect-python-sdk@v0.1.4
+ingeniouspro-connect @ git+https://github.com/erp-connect/erp-connect-python-sdk@v0.3.0
 ```
 
 Or download the wheel and its `SHA256SUMS` from the repository's **Releases** page (also in the
@@ -32,7 +32,7 @@ Connect API pack from your account manager), check it, and install the file:
 
 ```bash
 sha256sum -c SHA256SUMS --ignore-missing
-pip install ingeniouspro_connect-0.1.4-py3-none-any.whl
+pip install ingeniouspro_connect-0.3.0-py3-none-any.whl
 ```
 
 ## Start
@@ -221,6 +221,34 @@ except APIError as error:
 | `APIConnectionError` | Connect could not be reached |
 
 Quote `request_id` when you write to us.
+
+## Logging
+
+The SDK logs to Python's standard `ingeniouspro_connect` logger, and says nothing until you set
+logging up:
+
+```python
+import logging
+
+logging.basicConfig()
+logging.getLogger("ingeniouspro_connect").setLevel(logging.DEBUG)
+# DEBUG:ingeniouspro_connect:POST /otp/send: 201 in 184 ms (request 5f0c…)
+```
+
+| Level | What |
+|---|---|
+| `DEBUG` | Every call that worked: method, path, status, time and `request_id` |
+| `INFO` | A call Connect refused — the error raised says why |
+| `WARNING` | A call about to be retried, why, and after how long |
+| `ERROR` | Connect could not be reached, or the connection broke and the call was not repeated |
+
+To send them to a logger of your own, pass it: `Connect(logger=my_logger)` (`AsyncConnect` and
+`OAuthApp` too).
+
+Your key, phone numbers, email addresses, message text and one-time codes are never logged by the
+SDK; the ids and template references in a path are. `httpx`, which the SDK uses, has a logger of
+its own that writes full addresses at `INFO`, including what you search for:
+`logging.getLogger("httpx").setLevel(logging.WARNING)` quietens it.
 
 ## Everything else
 

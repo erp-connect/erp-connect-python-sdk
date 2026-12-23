@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import logging
 import secrets
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -25,6 +26,7 @@ from urllib.parse import urlencode
 import httpx
 from pydantic import BaseModel, ConfigDict
 
+from ingeniouspro_connect._transport import Logger, log
 from ingeniouspro_connect.client import DEFAULT_BASE_URL
 from ingeniouspro_connect.errors import APIConnectionError, ConnectError
 
@@ -107,11 +109,13 @@ class OAuthApp:
         base_url: str = DEFAULT_BASE_URL,
         timeout: float = 30.0,
         http_client: httpx.Client | None = None,
+        logger: Logger | None = None,
     ) -> None:
         self.client_id = client_id
         self._secret = client_secret
         self._base = base_url.rstrip("/")
         self._http = http_client or httpx.Client(timeout=timeout)
+        self._log = log if logger is None else logger
 
     def __repr__(self) -> str:
         return f"OAuthApp(client_id={self.client_id!r})"
@@ -121,7 +125,15 @@ class OAuthApp:
         try:
             response = self._http.post(f"{self._base}{path}", data=body)
         except httpx.HTTPError as exc:
+            self._log.error("POST %s: could not reach Connect (%s)", path, type(exc).__name__)
             raise APIConnectionError(f"could not reach Connect: {exc!r}") from exc
+        self._log.log(
+            logging.DEBUG if response.is_success else logging.INFO,
+            "POST %s: %d (request %s)",
+            path,
+            response.status_code,
+            response.headers.get("x-request-id", "-"),
+        )
         if response.is_success:
             return response
         try:
